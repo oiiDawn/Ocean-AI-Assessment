@@ -85,7 +85,7 @@ function Workspace({actor}) {
     try {
       const key = sessionStorage.getItem(slot) || crypto.randomUUID();
       sessionStorage.setItem(slot, key);
-      const res = await api(actor, "issue", {method: "POST", headers: {
+      const res = await api(actor, "issue", {method: "POST", signal: AbortSignal.timeout(20000), headers: {
         "Content-Type": "application/json", "Idempotency-Key": key}, body: JSON.stringify({course_id: course})});
       const outcome = await res.json();
       if (sessionStorage.getItem(slot) === key) sessionStorage.removeItem(slot);
@@ -181,8 +181,8 @@ function Detail({actor, serial, close, changed}) {
     } catch(e) {if (alive.current) setError(e.message);}
     finally {if (alive.current) setBusy(false);}
   }
-  return h("dialog", {ref: dialog, onCancel: close, "aria-label": "Certificate details"},
-    h("div", {className: "heading"}, h("h2", null, "Certificate details"), button("Close", close)),
+  return h("dialog", {ref: dialog, onCancel: e => { if (busy) e.preventDefault(); else close(); }, "aria-label": "Certificate details"},
+    h("div", {className: "heading"}, h("h2", null, "Certificate details"), button("Close", close, {disabled: busy})),
     error && h("p", {role: "alert"}, error), !data && !error && h("p", null, "Loading details…"),
     data && h(React.Fragment, null, h("dl", null, [["Serial number",serial],["Learner",data.learner],
       ["Course",data.course],["Issued locally",data.local_time],["Status",badge(data.status)]].map(([k,v]) =>

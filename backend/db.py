@@ -21,15 +21,18 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def local_time(utc, tenant):
-    return datetime.fromisoformat(utc.replace("Z", "+00:00")).astimezone(ZoneInfo(ZONES[tenant]))
+def local_time(utc, zone):
+    return datetime.fromisoformat(utc.replace("Z", "+00:00")).astimezone(ZoneInfo(zone))
 
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS tenants(id TEXT PRIMARY KEY, zone TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS admins(
+ email TEXT PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), UNIQUE(tenant,email));
 CREATE TABLE IF NOT EXISTS courses(
- tenant TEXT, id TEXT, title TEXT NOT NULL, PRIMARY KEY(tenant,id));
+ tenant TEXT REFERENCES tenants(id), id TEXT, title TEXT NOT NULL, PRIMARY KEY(tenant,id));
 CREATE TABLE IF NOT EXISTS learners(
- tenant TEXT, id TEXT, name TEXT NOT NULL, PRIMARY KEY(tenant,id));
+ tenant TEXT REFERENCES tenants(id), id TEXT, name TEXT NOT NULL, PRIMARY KEY(tenant,id));
 CREATE TABLE IF NOT EXISTS enrollments(
  tenant TEXT, course TEXT, learner TEXT, completed INTEGER NOT NULL,
  PRIMARY KEY(tenant,course,learner),
@@ -43,15 +46,15 @@ CREATE TABLE IF NOT EXISTS certificates(
 CREATE INDEX IF NOT EXISTS issue_order ON certificates(tenant,issue_date,serial);
 CREATE TABLE IF NOT EXISTS audit(
  serial TEXT REFERENCES certificates(serial), event TEXT CHECK(event IN ('issued','revoked')),
- actor TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY(serial,event));
+ actor TEXT NOT NULL REFERENCES admins(email), at TEXT NOT NULL, PRIMARY KEY(serial,event));
 CREATE TABLE IF NOT EXISTS operations(
  tenant TEXT, actor TEXT, key TEXT, payload TEXT NOT NULL, result TEXT NOT NULL,
- PRIMARY KEY(tenant,actor,key));
+ PRIMARY KEY(tenant,actor,key), FOREIGN KEY(tenant,actor) REFERENCES admins(tenant,email));
 """
 
 
-def issue(db, tenant, course, learner, serial, actor, utc):
-    day = local_time(utc, tenant).date().isoformat()
+def issue(db, tenant, course, learner, serial, actor, utc, zone):
+    day = local_time(utc, zone).date().isoformat()
     db.execute("INSERT INTO certificates(serial,tenant,course,learner,issued_at,issue_date) VALUES(?,?,?,?,?,?)",
                (serial, tenant, course, learner, utc, day))
     db.execute("INSERT INTO audit VALUES(?,?,?,?)", (serial, "issued", actor, utc))
@@ -67,8 +70,8 @@ def seed_demo(db, tenant, actor):
         db.execute("INSERT INTO learners VALUES(?,?,?)", (tenant, learner, name))
         db.execute("INSERT INTO enrollments VALUES(?,?,?,?)", (tenant, course, learner, complete))
     db.execute("INSERT INTO enrollments VALUES(?,?,?,1)", (tenant, tenant + "-first-aid", "dana"))
-    issue(db, tenant, course, "alex", tenant.upper() + "-0100", actor, FIXED_UTC)
-    issue(db, tenant, course, "morgan", tenant.upper() + "-0002", actor, "2026-01-10T14:00:00Z")
+    issue(db, tenant, course, "alex", tenant.upper() + "-0100", actor, FIXED_UTC, ZONES[tenant])
+    issue(db, tenant, course, "morgan", tenant.upper() + "-0002", actor, "2026-01-10T14:00:00Z", ZONES[tenant])
 
 
 def initialize(path, large=False):
@@ -79,9 +82,12 @@ def initialize(path, large=False):
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA)
         db.execute("BEGIN IMMEDIATE")
+        db.executemany("INSERT OR IGNORE INTO tenants VALUES(?,?)", ZONES.items())
+        db.executemany("INSERT OR IGNORE INTO admins VALUES(?,?)", ACTORS.items())
         if db.execute("SELECT 1 FROM courses LIMIT 1").fetchone():
             if large:
                 raise ValueError("Choose an unused output file for the large dataset")
+            db.commit()
             return
         seed_demo(db, "west", "bob@west.test")
         if large:
@@ -91,7 +97,7 @@ def initialize(path, large=False):
                 name = f"Alex Group {i % 17:02d}" if i % 10 else 'Jo, "雪"'
                 db.execute("INSERT INTO learners VALUES('east',?,?)", (learner, name))
                 db.execute("INSERT INTO enrollments VALUES('east','east-safety',?,1)", (learner,))
-                issue(db, "east", "east-safety", learner, f"E-{i:06d}", "alice@east.test", FIXED_UTC)
+                issue(db, "east", "east-safety", learner, f"E-{i:06d}", "alice@east.test", FIXED_UTC, ZONES["east"])
         else:
             seed_demo(db, "east", "alice@east.test")
         db.commit()

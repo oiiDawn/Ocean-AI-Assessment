@@ -11,7 +11,7 @@ from pathlib import Path
 from flask import Flask, Response, abort, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from .db import ACTORS, DEMO_DB, ZONES, connect, initialize, issue, local_time, now
+from .db import DEMO_DB, connect, initialize, issue, local_time, now
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 app = Flask(__name__, static_folder=str(FRONTEND), static_url_path="/assets")
@@ -27,9 +27,18 @@ SORT = {"learner": "l.name COLLATE NOCASE", "serial": "c.serial", "date": "c.iss
 def identify():
     if request.path.startswith("/api/"):
         g.actor = request.headers.get("X-Actor")
-        if g.actor not in ACTORS:
+        g.db = connect(app.config["DATABASE"])
+        identity = g.db.execute("""SELECT a.tenant,t.zone FROM admins a
+          JOIN tenants t ON t.id=a.tenant WHERE a.email=?""", (g.actor,)).fetchone()
+        if identity is None:
             abort(401, "Choose a known administrator")
-        g.tenant = ACTORS[g.actor]
+        g.tenant, g.zone = identity
+
+
+@app.teardown_request
+def close_request_db(error):
+    if "db" in g:
+        g.db.close()
 
 
 @app.errorhandler(HTTPException)
@@ -50,9 +59,8 @@ def console():
 
 @app.get("/api/courses")
 def courses():
-    with closing(connect(app.config["DATABASE"])) as db:
-        rows = db.execute("SELECT id,title FROM courses WHERE tenant=? ORDER BY title DESC,id", (g.tenant,))
-        return jsonify(courses=[dict(row) for row in rows], timezone=ZONES[g.tenant])
+    rows = g.db.execute("SELECT id,title FROM courses WHERE tenant=? ORDER BY title DESC,id", (g.tenant,))
+    return jsonify(courses=[dict(row) for row in rows], timezone=g.zone)
 
 
 def selection():
@@ -70,7 +78,7 @@ def selection():
 
 
 def present(row):
-    return {**dict(row), "local_time": local_time(row["issued_at"], g.tenant).strftime("%Y-%m-%d %H:%M")}
+    return {**dict(row), "local_time": local_time(row["issued_at"], g.zone).strftime("%Y-%m-%d %H:%M")}
 
 
 @app.get("/api/certificates")
@@ -83,7 +91,7 @@ def certificates():
         abort(400, "Invalid pagination")
     if not 1 <= page <= 2147483647 or not 1 <= size <= 100:
         abort(400, "Invalid pagination")
-    with closing(connect(app.config["DATABASE"])) as db:
+    with g.db as db:
         db.execute("BEGIN")
         total = db.execute("SELECT count(*) FROM (" + SELECT_ROWS + where + ")", params).fetchone()[0]
         rows = db.execute(SELECT_ROWS + where + order + " LIMIT ? OFFSET ?", params + [size, (page-1)*size])
@@ -122,13 +130,12 @@ def detail_row(db, serial):
 
 @app.get("/api/certificates/<serial>")
 def detail(serial):
-    with closing(connect(app.config["DATABASE"])) as db:
-        return jsonify(detail_row(db, serial))
+    return jsonify(detail_row(g.db, serial))
 
 
 @app.post("/api/certificates/<serial>/revoke")
 def revoke(serial):
-    with closing(connect(app.config["DATABASE"])) as db, db:
+    with g.db as db:
         db.execute("BEGIN IMMEDIATE")
         updated = db.execute("UPDATE certificates SET status='revoked' WHERE tenant=? AND serial=? AND status='valid'",
                              (g.tenant, serial)).rowcount
@@ -152,7 +159,7 @@ def issue_learners(db, course):
             db.execute("SAVEPOINT learner")
             try:
                 serial = g.tenant.upper() + "-" + uuid.uuid4().hex
-                issue(db, g.tenant, course, row["learner"], serial, g.actor, now())
+                issue(db, g.tenant, course, row["learner"], serial, g.actor, now(), g.zone)
                 item.update(outcome="issued", serial=serial)
             except sqlite3.IntegrityError:
                 db.execute("ROLLBACK TO learner")
@@ -171,7 +178,7 @@ def bulk_issue():
     course = body["course_id"]
     payload = json.dumps(body, sort_keys=True, separators=(",", ":"))
     identity = (g.tenant, g.actor, key)
-    with closing(connect(app.config["DATABASE"])) as db, db:
+    with g.db as db:
         db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM courses WHERE tenant=? AND id=?", (g.tenant, course)).fetchone():
             abort(404)
