@@ -1,0 +1,73 @@
+/* Layout and visual states for the certificate administration workspace. */
+:root {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d3435;background:#f6f7f3;font-size:15px}
+* {box-sizing:border-box}
+body {margin:0}
+button,input,select {font:inherit}
+button,select,input {border:1px solid #cad3ce;border-radius:6px;background:white;color:#193d3d;padding:9px 12px}
+button {cursor:pointer;font-weight:600}
+button:hover:enabled {background:#eef5ef;border-color:#7e9790}
+button:disabled {opacity:.46;cursor:default}
+:focus-visible {outline:3px solid #287e79;outline-offset:2px}
+.mast {background:#113b3c;color:white}
+.bar,main {max-width:1190px;margin:auto;padding:0 32px}
+.bar,.heading,.issue,.toolbar,footer,.issueControls,.brand {display:flex;align-items:center}
+.bar,.heading,.issue,.toolbar {justify-content:space-between;gap:20px}
+.bar {min-height:72px}
+.brand {gap:10px;font-size:20px;font-weight:650;letter-spacing:-.6px}
+.mark {display:grid;place-items:center;width:34px;height:34px;background:#bfdfca;border-radius:50%;color:#174e4d;font:bold 34px/1 Georgia,serif}
+.bar label,footer label {display:flex;gap:10px;align-items:center}
+.bar label span {color:#c6dbd4}
+main {padding-top:52px;padding-bottom:60px}
+h1 {font:normal clamp(36px,5vw,56px)/1.08 Georgia,serif;letter-spacing:-2px;margin:0}
+h2 {font-size:19px;letter-spacing:-.45px;margin:0}
+.eyebrow {text-transform:uppercase;letter-spacing:.13em;font-size:12px;color:#366b62;font-weight:700;margin:0 0 10px}
+.heading {margin-bottom:28px}
+.issue,.register,.outcomes {border:1px solid #d2dbd4;border-radius:12px;background:#fff}
+.issue,.outcomes {padding:24px;margin-bottom:20px}
+.issue {background:#e9f1e9}
+.issue p {margin:8px 0 0;color:#47615b;line-height:1.5}
+.issueControls {align-items:flex-end;gap:10px}
+label {display:grid;gap:5px}
+label span,dt,small {font-size:12px;color:#526760;font-weight:600}
+.primary {background:#16554e;color:white;border-color:#16554e}
+.primary:hover:enabled {background:#10453e}
+.secondary {padding:11px 18px}
+.toolbar,footer {padding:20px 24px}
+.toolbar label {min-width:min(310px,100%)}
+.toolbar input {width:100%}
+.scroll {overflow-x:auto}
+table {width:100%;border-collapse:collapse;font-size:14px}
+th,td {padding:15px;text-align:left;border-bottom:1px solid #e0e5de;white-space:nowrap}
+th:first-child,td:first-child {padding-left:24px}
+th {background:#f4f6f2;color:#4a605a;font-size:12px}
+th button,.serial {border:0;background:transparent;padding:0;color:inherit}
+.serial {color:#116256;font:600 13px ui-monospace,monospace;text-decoration:underline;text-underline-offset:3px}
+.badge {display:inline-block;font-size:12px;border-radius:20px;background:#e9eeeb;color:#3b514a;padding:4px 10px;text-transform:capitalize}
+.valid,.issued {background:#e4f1df;color:#2b622f}
+.revoked,.failed {background:#fae7e2;color:#96382c}
+.notice {padding:24px;text-align:center;color:#4b635e}
+footer {gap:12px;color:#53655f;font-size:13px;flex-wrap:wrap}
+footer>span:first-child {margin-right:auto}
+footer button,footer select {padding:6px 9px;font-size:13px}
+.outcomes ul {padding:0;margin-bottom:0}
+.outcomes li {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 0;border-top:1px solid #e5e9e5;font-size:13px;overflow-wrap:anywhere}
+.outcomes small {display:block;margin-top:6px}
+dialog {max-width:min(90vw,480px);width:460px;border:1px solid #cad4ce;border-radius:12px;padding:24px;color:inherit}
+dialog::backdrop {background:#0b282980}
+dialog .heading {margin-bottom:12px}
+dl {margin:0 0 20px}
+dl div {padding:10px 0;border-bottom:1px solid #e0e7df}
+dd {margin:5px 0 0;overflow-wrap:anywhere}
+.danger {color:#983c31;border-color:#d6a59c}
+[role=alert] {color:#93392e}
+@media(max-width:720px) {
+ .bar,main {padding-left:16px;padding-right:16px}
+ .bar label {display:grid;gap:2px}
+ .bar select {max-width:165px;padding:6px}
+ main {padding-top:30px}
+ .issue,.toolbar {align-items:stretch;flex-direction:column;gap:16px}
+ .issueControls {flex-wrap:wrap}
+ .toolbar,.issue,footer {padding:16px}
+ .heading {gap:8px}
+ footer {gap:6px}
+}
