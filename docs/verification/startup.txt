@@ -1,0 +1,9 @@
+Cold clone of ee094d0, empty Python environment, npm ci, Vite build, restart
+Clean clone launch 1 East rows 2 full UI assets served operation e47754835d2c42a7ba2faf6e3f387911
+Clean clone launch 2 East rows 4 full UI assets served operation e47754835d2c42a7ba2faf6e3f387911
+Tracked working tree after startup: clean
+
+Upgrade from 1193589 to ee094d0 on the same database, issuance replay and revoked status/audit checked
+Clean clone launch 1 East rows 2 full UI assets served operation 03a32b29fbdb49448d670b0bb138b33f
+Clean clone launch 2 East rows 4 full UI assets served operation 03a32b29fbdb49448d670b0bb138b33f
+Tracked working tree after startup: clean

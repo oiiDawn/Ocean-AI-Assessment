@@ -1,18 +1,24 @@
 # Certificate Admin Console
 
-A local React console for reviewing course certificates in East (Sydney) and West (Perth). A threaded Flask service handles issuance, revocation and CSV downloads against a persistent SQLite database.
+A local React and TypeScript console for reviewing course certificates in East (Sydney) and West (Perth). A threaded Flask service handles issuance, revocation and CSV downloads through SQLAlchemy against a persistent SQLite database.
 
 ## Start
 
-From the repository root on macOS or Linux with Python 3.9+, `venv`, pip and system IANA time-zone data, run:
+From the repository root on macOS or Linux with Python 3.9+, `venv`, pip, IANA time-zone data, npm and Node 20.19.x or 22.12+, run:
 
 ```sh
 ./start.sh
 ```
 
-Open **http://127.0.0.1:8080**. The launcher uses Flask 3.1.3 if available, otherwise it creates a project virtual environment and installs the pinned dependency. The first installation requires access to a Python package index or a local package cache. React and React DOM 18.3.1 are included with their MIT licenses in `frontend/vendor/`. Running the console requires no Node installation, frontend build or CDN.
+Open **http://127.0.0.1:8080**. The launcher installs pinned Python dependencies in `.venv`, runs `npm ci` with the frontend lockfile, checks strict TypeScript and builds the React application with Vite. Flask serves the resulting HTML shell, JavaScript and CSS from `frontend/dist/`. A first install needs the package registries or populated local caches.
 
 The first launch creates `.data/demo.sqlite`. Each tenant starts with two valid Safety 101 certificates and five Safety 101 enrollments. Two learners are eligible for a new certificate, one is incomplete and two already hold certificates. Each tenant also has a First aid course. Restarting preserves operations, statuses and audits. Use `CERT_DB=/path/to/new.sqlite PORT=8081 ./start.sh` for an independent demo.
+
+## Source layout
+
+Flask's application factory and API blueprint are in [backend/app.py](backend/app.py). The [ORM models](backend/models.py) define keys and constraints, and the [certificate workflows](backend/certificates.py) own issuance, revocation and the shared list/export query. Requests use a short-lived SQLAlchemy session. CSV iteration owns a separate read session for the lifetime of the download.
+
+The React entry point mounts a workspace keyed by actor. [Register](frontend/src/Register.tsx), [IssuePanel](frontend/src/IssuePanel.tsx) and [CertificateDetail](frontend/src/CertificateDetail.tsx) own their respective workflows. [api.ts](frontend/src/api.ts) defines response types, request headers, cancellation and query state. Run `npm --prefix frontend run build` to type-check and rebuild after editing TSX.
 
 ## Use the console and API
 
@@ -38,12 +44,12 @@ The list and export accept a literal substring `q`, `sort=learner|serial|date` a
 
 ## Reproduce A1–A7
 
-The Python checks start their own real HTTP servers. The small-data suite creates temporary databases, fires independent requests, and checks committed records through separate SQLite connections. Run these commands using the Python interpreter that has Flask. If startup created a virtual environment, use `.venv/bin/python` for `python3` below.
+The Python checks start their own real HTTP servers. The small-data suite creates temporary databases, fires independent requests, and checks committed records through separate SQLite connections. Use the virtual environment created by the startup command.
 
 ```sh
-python3 tests/acceptance.py
-python3 scripts/generate.py .data/growth.sqlite
-python3 tests/growth.py .data/growth.sqlite
+.venv/bin/python tests/acceptance.py
+.venv/bin/python scripts/generate.py .data/growth.sqlite
+.venv/bin/python tests/growth.py .data/growth.sqlite
 ```
 
 The generator creates **100,000 East certificates plus two West controls**. It requires a new output filename and rejects the quick-start database path. An existing growth fixture can be reused for the read-only benchmark. To explore it in the console, run `CERT_DB=.data/growth.sqlite PORT=8081 ./start.sh`.
@@ -64,10 +70,10 @@ Wall times cover request start through the last response byte. CSV parsing and c
 
 | East filter and sort | Rows per download | First download | Second download | First list completed / export iterator finished |
 | --- | ---: | ---: | ---: | ---: |
-| Name contains Alex, learner descending | 90,000 | 0.6083 s | 0.3391 s | 0.4432 s / 0.6076 s |
-| Serial contains E-, local date descending | 100,000 | 0.5247 s | 0.3651 s | 0.3519 s / 0.5243 s |
+| Name contains Alex, learner descending | 90,000 | 0.5445 s | 0.3903 s | 0.3173 s / 0.5436 s |
+| Serial contains E-, local date descending | 100,000 | 0.5742 s | 0.4184 s | 0.3239 s / 0.5739 s |
 
-The 100,000-row pair produced identical 4,600,052-byte files. Results were measured on macOS arm64, Python 3.9.6, SQLite 3.54.0 and Flask 3.1.3. Full hashes and timings are in the [growth log](docs/verification/growth.txt). See the [HTTP and database results](docs/verification/http.txt) and [Chrome activity log](docs/verification/chrome.txt).
+The 100,000-row pair produced identical 4,600,052-byte files. Results were measured on macOS arm64, Python 3.9.6, SQLite 3.54.0 with Flask 3.1.3 and SQLAlchemy 2.0.45. Full hashes and timings are in the [growth log](docs/verification/growth.txt). See the [HTTP and database results](docs/verification/http.txt) and [Chrome activity log](docs/verification/chrome.txt).
 
 ### Browser verification
 
@@ -76,14 +82,14 @@ The optional suite starts a local server with fresh disk data, drives Chromium a
 ```sh
 npm install --prefix tests --no-package-lock
 (cd tests && npx playwright install chromium)
-node tests/ui.cjs
+PYTHON=.venv/bin/python node tests/ui.cjs
 ```
 
-Set `PYTHON=.venv/bin/python` if Flask was installed there. Set `CHROME_BIN` to an existing Chrome executable to use it instead of installing Chromium. The measured run used Playwright 1.57.0 and Chrome 158.0.8127.108. It exercised loading, empty and error states, list retry, both tenant views, cross-page export, the issuance and revocation workflows, and a 390-pixel viewport.
+Set `CHROME_BIN` to an existing Chrome executable to use it instead of installing Chromium. The measured run used Playwright 1.57.0 and Chrome 158.0.8127.108. It exercised loading, empty and error states, list retry, both tenant views, cross-page export, the issuance and revocation workflows, and a 390-pixel viewport.
 
 ## Verification limits and handoff
 
-A clean local clone started with two East certificates, served all frontend assets, issued two certificates and reopened with four. Replaying the same key after restart returned the original operation. Both preinstalled-Flask startup and first-time dependency installation in an empty Python environment were exercised.
+A clean local clone started with two East certificates, served all frontend assets, issued two certificates and reopened with four. Replaying the same key after restart returned the original operation. The one-command startup installs both Python and npm dependencies and builds the production bundle. The upgrade check runs the pre-refactor version first, issues and revokes, then starts the ORM version against that same SQLite file. The original issuance result, revoked status and single revocation event survived. See the [startup and upgrade log](docs/verification/startup.txt).
 
 SQLite serializes writers. The benchmark covered concurrent reads and downloads on one machine. Peak memory, sustained write contention and other browsers were not measured. The server streams 512-row batches, and the browser holds the completed download as a Blob before saving. The data generator and the small-data checks use separate files from the quick-start demo.
 
