@@ -14,7 +14,8 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from werkzeug.serving import WSGIRequestHandler, make_server
 from backend.app import app
-from backend.db import connect, initialize
+from sqlite3 import connect
+from backend.db import initialize
 
 ALICE = "alice@east.test"
 BOB = "bob@west.test"

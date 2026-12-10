@@ -1,11 +1,9 @@
 #!/bin/sh
-# Start the complete local console and reuse a matching Flask installation.
+# Install locked frontend dependencies, type-check the UI, and serve it with Flask.
 set -eu
 cd "$(dirname "$0")"
-runtime=${PYTHON:-python3}
-if ! "$runtime" -c 'import flask; from importlib.metadata import version; assert version("Flask")=="3.1.3"' 2>/dev/null; then
-    [ -x .venv/bin/python ] || "$runtime" -m venv .venv
-    runtime=.venv/bin/python
-    "$runtime" -m pip install -r requirements.txt
-fi
-exec "$runtime" -m backend.app
+[ -x .venv/bin/python ] || "${PYTHON:-python3}" -m venv .venv
+.venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
+npm --prefix frontend ci --include=dev --prefer-offline --no-audit --no-fund
+npm --prefix frontend run build
+exec .venv/bin/python -m backend.app
