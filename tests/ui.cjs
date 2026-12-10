@@ -53,6 +53,10 @@ async function main() {
     await page.getByLabel("Per page").selectOption("1");
     await visible(row("EAST-0002"));
     await btn("Next").click(); await visible(row("EAST-0100"));
+    const allPagesFile = page.waitForEvent("download");
+    await btn("Export CSV").click();
+    const allPagesCSV = fs.readFileSync(await (await allPagesFile).path(),"utf8");
+    assert.deepEqual(allPagesCSV.trim().split("\r\n").slice(1).map(line => line.split(",")[2]),["EAST-0002","EAST-0100"]);
     await btn("Previous").click(); await visible(row("EAST-0002"));
     await page.getByLabel("Per page").selectOption("10");
     await btn("Learner ↕").click(); await visible(row("EAST-0100"));

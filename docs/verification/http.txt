@@ -1,0 +1,9 @@
+A1 PASS  Bob scoped on courses, list, detail, revoke, bulk and CSV. Counts unchanged (4, 4, 0)
+A5 PASS  Sydney 2026-01-11 00:30, Perth 2026-01-10 21:30. CSV and both page directions agree
+A2 PASS  Two simultaneous first submissions and a sequential retry returned one unchanged operation; discarded response recovered from disk
+A3 PASS  Changed course and payload returned 409, original replay preserved; racing different courses had one winner
+A7 PASS  Sequential and simultaneous revokes left one revocation and original issuance audit per certificate
+Persistence PASS  Reopened disk database preserved revocation and original bulk response
+A5 PASS  Different local dates sorted correctly in both directions on list and CSV
+A2 PASS  Concurrent distinct keys produced two operations, two new certificates and two new issuance events
+A4 PASS  Mixed enrollment outcomes, isolated audit failure, later learner issued, replay identical; CSV round-tripped commas, quotes, newline and Unicode

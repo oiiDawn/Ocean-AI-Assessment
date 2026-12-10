@@ -164,6 +164,16 @@ def main(folder):
 
     fresh = folder/"distinct.sqlite"
     with service(fresh) as call:
+        with closing(connect(fresh)) as db, db:
+            db.execute("""UPDATE certificates SET issued_at='2026-01-10T18:00:00Z',issue_date='2026-01-11'
+                       WHERE serial='WEST-0002'""")
+            db.execute("UPDATE audit SET at='2026-01-10T18:00:00Z' WHERE serial='WEST-0002'")
+        for direction in ("asc","desc"):
+            ordered = ["WEST-0100","WEST-0002"] if direction=="asc" else ["WEST-0002","WEST-0100"]
+            query = "?sort=date&direction="+direction
+            assert [r[2] for r in call("export"+query,BOB)[1:]] == ordered
+            assert [r["serial"] for r in call("certificates"+query,BOB)["rows"]] == ordered
+        print("A5 PASS  Different local dates sorted correctly in both directions on list and CSV")
         x,y = simultaneous(*(lambda key=key: call("issue", ALICE, {"course_id":EAST}, key) for key in ("one","two")))
         assert x["operation"] != y["operation"]
         assert sorted(sum(r["outcome"]=="issued" for r in op["outcomes"]) for op in (x,y)) == [0,2]

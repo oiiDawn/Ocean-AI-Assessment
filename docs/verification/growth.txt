@@ -1,0 +1,48 @@
+{
+  "east_seeded": 100000,
+  "query": "?q=Alex&sort=learner&direction=desc",
+  "exports": [
+    {
+      "seconds": 0.6083,
+      "bytes": 4140052,
+      "rows": 90000,
+      "sha256": "c8c8caa5b49eb31aa788a96a0d5285404c60c456960de40d05c15ae2028f7a9d"
+    },
+    {
+      "seconds": 0.3391,
+      "bytes": 4140052,
+      "rows": 90000,
+      "sha256": "c8c8caa5b49eb31aa788a96a0d5285404c60c456960de40d05c15ae2028f7a9d"
+    }
+  ],
+  "first_request_timeline_seconds": {
+    "/api/export_start": 0.0049,
+    "/api/certificates_start": 0.2824,
+    "/api/certificates_end": 0.4432,
+    "/api/export_end": 0.6076
+  }
+}
+{
+  "east_seeded": 100000,
+  "query": "?q=E-&sort=date&direction=desc",
+  "exports": [
+    {
+      "seconds": 0.5247,
+      "bytes": 4600052,
+      "rows": 100000,
+      "sha256": "2dfdf63245ac98890a82e10e5e39e5fd8d5e9ba82efc149ba99e6fc7755fa298"
+    },
+    {
+      "seconds": 0.3651,
+      "bytes": 4600052,
+      "rows": 100000,
+      "sha256": "2dfdf63245ac98890a82e10e5e39e5fd8d5e9ba82efc149ba99e6fc7755fa298"
+    }
+  ],
+  "first_request_timeline_seconds": {
+    "/api/export_start": 0.0007,
+    "/api/certificates_start": 0.1421,
+    "/api/certificates_end": 0.3519,
+    "/api/export_end": 0.5243
+  }
+}
