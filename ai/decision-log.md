@@ -22,9 +22,18 @@ The candidate accepted both proposals. Planning commit `c2c232b`.
 
 ### Round 3
 
-The candidate accepted both proposals. Planning commit subject `docs: record bulk failure and actor switch decisions`.
+The candidate accepted both proposals. Planning commit `2cabded`.
 
 | Decision | Rationale | Planned verification |
 | --- | --- | --- |
 | Continue bulk issuance after a recoverable learner-specific failure. Undo that learner's certificate and audit changes together and return a failed outcome. If the whole operation cannot commit, report a retryable operation error. | One bad record should not block eligible peers. Only committed issuances can count as successes. | A2 and A4: in a test database, force one learner's audit insert to fail. Check that learner has neither a new certificate nor an issuance event, that later eligible learners receive both, and that replay returns the same outcomes. |
 | Allow switching actors while a request is in flight. Clear the previous actor's visible data and operation feedback immediately. Apply responses only to the actor view that requested them. | A late response from Alice must not reveal East data in Bob's view. Work already submitted still belongs to its original actor. | A1 UI check: delay Alice's response, switch to Bob, release the response and verify only West data and feedback appear. Check actor scoping independently at the API. |
+
+### Round 4
+
+The candidate accepted both proposals. Planning commit subject `docs: record export scope and verification schedule`.
+
+| Decision | Rationale | Planned verification |
+| --- | --- | --- |
+| Download all matching rows for the current actor, search and sort, across all pages. Stream CSV batches from a dedicated read connection. | A direct download keeps export in the list workflow and avoids building a job queue. | A6: generate 100,000 East certificates in a separate dataset. Time two exports, compare both against expected matching rows and order, and finish a list request on another connection during the first download. |
+| Exercise the small issuance-to-export workflow first, then run the large export early. Reserve time for startup, README, AI evidence, independent writing and packaging. | Early measurement leaves time to fix slow exports or blocked list requests. Tenant isolation, duplicate issuance and audit correctness take priority when fixing defects. | Target 20:55 Asia/Shanghai for startup and evidence review, and about 21:01 for handoff. The first recorded assessment request was at 20:16:46. Record actual timings, results and unfinished work when known. |
