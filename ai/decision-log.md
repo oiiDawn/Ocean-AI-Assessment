@@ -31,9 +31,13 @@ The candidate accepted both proposals. Planning commit `2cabded`.
 
 ### Round 4
 
-The candidate accepted both proposals. Planning commit subject `docs: record export scope and verification schedule`.
+The candidate accepted both proposals. Planning commit `c901665`.
 
 | Decision | Rationale | Planned verification |
 | --- | --- | --- |
 | Download all matching rows for the current actor, search and sort, across all pages. Stream CSV batches from a dedicated read connection. | A direct download keeps export in the list workflow and avoids building a job queue. | A6: generate 100,000 East certificates in a separate dataset. Time two exports, compare both against expected matching rows and order, and finish a list request on another connection during the first download. |
 | Exercise the small issuance-to-export workflow first, then run the large export early. Reserve time for startup, README, AI evidence, independent writing and packaging. | Early measurement leaves time to fix slow exports or blocked list requests. Tenant isolation, duplicate issuance and audit correctness take priority when fixing defects. | Target 20:55 Asia/Shanghai for startup and evidence review, and about 21:01 for handoff. The first recorded assessment request was at 20:16:46. Record actual timings, results and unfinished work when known. |
+
+### Specification review
+
+The candidate kept this chat for specification work and selected a local repository document after the public issue tracker was identified. The [specification](../docs/certificate-admin-spec.md) records additional design risks and proposed checks for A1–A7. These checks have not been run. Specification commit subject `docs: specify certificate workflows and acceptance checks`.
