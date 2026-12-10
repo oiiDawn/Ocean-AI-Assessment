@@ -41,3 +41,15 @@ The candidate accepted both proposals. Planning commit `c901665`.
 ### Specification review
 
 The candidate kept this chat for specification work and selected a local repository document after the public issue tracker was identified. The [specification](../docs/certificate-admin-spec.md) records additional design risks and proposed checks for A1–A7. These checks have not been run. Specification commit subject `docs: specify certificate workflows and acceptance checks`.
+
+## Implementation and verification
+
+Implementation session `01a25ff1-2a1a-75d0-86de-7b0b4f6bbce3` implemented the decisions above. The design session was `01a25fe7-e79a-7b52-af12-2f2a53878726`. The [session index](session-index.csv) resolves each ID to its chronological activity.
+
+| Decision | What happened | Verification and commit |
+| --- | --- | --- |
+| Accepted the Flask, SQLite and React design, with one transaction for certificates, audit and the stored response. | A write transaction checks the original payload under a tenant/actor/key constraint. A learner savepoint isolates a recoverable audit failure. | A2, A3 and A4 in the [HTTP log](../docs/verification/http.txt). Initial implementation `a349b6f`, browser `04655df`, regression checks `fdf085e`. |
+| Corrected the implementation of seeded identity. | The initial backend used a Python dictionary for the runtime actor lookup. On review against the seeded-admin requirement, tenants, time zones and administrator bindings were persisted in SQLite. Requests now obtain their scope from that binding. | A1 in the [HTTP log](../docs/verification/http.txt), plus the alternate actor and delayed request in the [Chrome log](../docs/verification/chrome.txt). Correction `fdf085e`. |
+| Preserved revocation and explicitly recovered an unknown issuance outcome. | A fresh course-wide operation skips revoked certificates. The browser retains the original key after response loss. The test let the server commit before discarding the first response. | A2/A7 in the [HTTP log](../docs/verification/http.txt) and [browser log](../docs/verification/chrome.txt). Decisions `a94ffcc`, `c2c232b`; verification `fdf085e`, `3ba207a`. |
+| Selected a direct streamed CSV and stable local-day ordering. | One ordered read cursor yields 512-row batches. Equal values use serial ascending. This kept downloads in the existing list workflow and avoided a background job service. | A5 and A6 in the [HTTP log](../docs/verification/http.txt) and [export measurements](../docs/verification/growth.txt). Design `c2c232b`, `c901665`; implementation `a349b6f`; evidence `3ba207a`. |
+| Kept the specification local after the user declined publication to the public issue tracker. | The accepted document was committed locally and the implementation continued in a separate session. | Design session's recorded destination selection, [specification](../docs/certificate-admin-spec.md), commit `3629241`. |

@@ -1,0 +1,11 @@
+# AI interaction evidence
+
+The [index](session-index.csv) identifies four assessment conversations: initial briefing and setup, design discussion, its read-only environment-check child, and implementation through verification and documentation. Index times use Asia/Shanghai (UTC+08:00). Native activity records retain their original UTC timestamps. The first recorded reading request was at 20:16:46 Beijing time on 2026-12-10.
+
+Codex desktop supplied the AI interactions. The session files contain the recorded user messages, assistant messages, delegation, questions, commands, file changes, tool results, errors, turn markers and model identifiers. The corresponding native command-execution and file-change events are included alongside the conversation tool calls. Duplicate views of the same action are expected. Automatic permission reviews are platform controls. Their visible effects appear in the tool activity.
+
+The local JSONL activity stream is the available source for this export. The exporter copies the interactive and tool records chronologically. It omits runtime configuration, internal telemetry, opaque internal fields and repeated token accounting. Recorded tool truncation is retained. Private email addresses and detected credential values receive narrow redaction markers. Model and tool output appears as recorded, including failed calls. The browser driver used installed Chrome and Playwright. Ego browser was attempted and its command was unavailable. Chrome, Git, Python, Poppler, shell commands and the database checks were driven from the same recorded sessions. No separate inline-completion activity was observed by this session. Only the candidate can attest to activity outside these recorded conversations.
+
+A live conversation can export only the events already flushed to disk. A blank end time marks an active snapshot. After the implementation turn closes, running `python3 scripts/export_sessions.py` on the originating machine refreshes the files and fills the end time from the native completion event. The candidate can verify that every index row has an end time during packaging. Any additional assessment-related AI conversation requires its own export and index entry.
+
+The candidate's confirmation of independent completion of Section 6 is pending the candidate's own declaration.
