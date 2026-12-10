@@ -17,7 +17,7 @@ SESSIONS = {
         "Discuss design and write local acceptance specification", "a94ffcc c2c232b 2cabded c901665 3629241"),
     "01a25fe8-210a-7771-b967-a81ca0675af7": ("Read-only environment check for design discussion", "a94ffcc"),
     "01a25ff1-2a1a-75d0-86de-7b0b4f6bbce3": (
-        "Implement, verify, document and archive the assessment", "a349b6f 04655df fdf085e 3ba207a aa6a268"),
+        "Implement, verify, document and archive the assessment", "a349b6f 04655df fdf085e 3ba207a aa6a268 107bef7 1193589 ee094d0 36f0116"),
 }
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 SECRET = re.compile(r"(?i)\b(?:sk-[A-Za-z0-9_-]{18,}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[\w]{22,}|AKIA[0-9A-Z]{16})\b")
