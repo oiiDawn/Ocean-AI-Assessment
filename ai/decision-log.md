@@ -13,9 +13,18 @@ The candidate accepted both proposals. Planning commit `a94ffcc`.
 
 ### Round 2
 
-The candidate accepted both proposals. Planning commit subject `docs: record retry and issue date ordering decisions`.
+The candidate accepted both proposals. Planning commit `c2c232b`.
 
 | Decision | Rationale | Planned verification |
 | --- | --- | --- |
 | Reuse the idempotency key after a timeout. Generate a fresh key for a new bulk issuance after the result is known. | A lost response can occur after commit. Retrying must recover the original per-learner outcomes even if eligibility has changed since then. | A2 and A3: retry after discarding the first response, submit concurrently with the same key, and reuse the key with a changed payload. Check response identity, conflict handling and certificate and audit counts. |
 | For issue-date sorting, order by tenant-local calendar date in the selected direction, then by unique serial number ascending in either direction. Use the same order for the list and CSV. | This keeps same-day rows in a predictable order across pages and exports. | A5 and A6: check Sydney and Perth dates at the specified UTC instant, then compare expected same-day serial order across a page boundary and two exports of the generated dataset. |
+
+### Round 3
+
+The candidate accepted both proposals. Planning commit subject `docs: record bulk failure and actor switch decisions`.
+
+| Decision | Rationale | Planned verification |
+| --- | --- | --- |
+| Continue bulk issuance after a recoverable learner-specific failure. Undo that learner's certificate and audit changes together and return a failed outcome. If the whole operation cannot commit, report a retryable operation error. | One bad record should not block eligible peers. Only committed issuances can count as successes. | A2 and A4: in a test database, force one learner's audit insert to fail. Check that learner has neither a new certificate nor an issuance event, that later eligible learners receive both, and that replay returns the same outcomes. |
+| Allow switching actors while a request is in flight. Clear the previous actor's visible data and operation feedback immediately. Apply responses only to the actor view that requested them. | A late response from Alice must not reveal East data in Bob's view. Work already submitted still belongs to its original actor. | A1 UI check: delay Alice's response, switch to Bob, release the response and verify only West data and feedback appear. Check actor scoping independently at the API. |
