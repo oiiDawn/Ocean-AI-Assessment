@@ -8,4 +8,5 @@ The local JSONL activity stream is the available source for this export. The exp
 
 A live conversation can export only the events already flushed to disk. A blank end time marks an active snapshot. After the implementation turn closes, running `python3 scripts/export_sessions.py` on the originating machine refreshes the files and fills the end time from the native completion event. The implementation handoff uses the exporter's bounded completion wait to capture the final reply and update the local evidence commit. The candidate can verify that every index row has an end time during packaging. Any additional assessment-related AI conversation requires its own export and index entry.
 
-The candidate's confirmation of independent completion of Section 6 is pending the candidate's own declaration.
+Section 6 is independently finished by the cadidate Zhang Jiaming, without AI.
+
